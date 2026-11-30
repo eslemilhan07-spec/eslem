@@ -1,108 +1,313 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eslem İlhan | Sosyal Hizmet Kulübü Blogu</title>
-    <style>
-        :root {
-            --primary-blue: #0284c7;
-            --dark-blue: #0369a1;
-            --light-blue: #e0f2fe;
-            --bg-color: #f0f9ff;
-            --text-dark: #0f172a;
-            --text-muted: #475569;
-            --white: #ffffff;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eslem İlhan | Günlük Blog</title>
+<style>
+  body {
+    margin: 0;
+    font-family: sans-serif;
+    background: #eef6ff;
+    color: #1e293b;
+  }
+  header {
+    background: linear-gradient(135deg, #0077ff, #00c6ff, #7928ca);
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+  button.lang-btn {
+    background: white;
+    color: #0077ff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .container {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 0 15px;
+  }
+  .intro {
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+    border-left: 6px solid #0077ff;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .tag {
+    padding: 6px 12px;
+    border-radius: 15px;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 15px;
+  }
+  .card {
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    cursor: pointer;
+    border-top: 5px solid #0077ff;
+  }
+  .card.purple { border-top-color: #7928ca; }
+  .card.coral { border-top-color: #ff4d6d; }
+  .time {
+    font-size: 12px;
+    font-weight: bold;
+    color: #0077ff;
+    background: #e0f2fe;
+    padding: 4px 10px;
+    border-radius: 10px;
+    display: inline-block;
+    margin-bottom: 10px;
+  }
+  .card.purple .time { color: #7928ca; background: #f3e8ff; }
+  .card.coral .time { color: #ff4d6d; background: #ffe4e6; }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0 0 12px; font-size: 14px; color: #475569; }
+  .more { font-size: 13px; font-weight: bold; color: #0077ff; }
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6);
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    box-sizing: border-box;
+  }
+  .modal-box {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    max-width: 500px;
+    width: 100%;
+    position: relative;
+  }
+  .close {
+    position: absolute;
+    top: 12px; right: 18px;
+    font-size: 26px;
+    cursor: pointer;
+    border: none;
+    background: none;
+  }
+</style>
+</head>
+<body>
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+<header>
+  <div>
+    <h1>Eslem İlhan ✨</h1>
+    <p id="sub">Sosyal Hizmet Kulübü Başkanı & Erasmus Gezgini</p>
+  </div>
+  <button class="lang-btn" onclick="dilDegistir()" id="btn">EN / English</button>
+</header>
 
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-dark);
-            line-height: 1.6;
-        }
+<div class="container">
+  <div class="intro">
+    <h2 id="baslik" style="margin-top:0; color:#0077ff;">Bir Başkanın Renkli Günlüğü 💙</h2>
+    <p id="aciklama">Selam! Ben Eslem. Sosyal Hizmet Kulübü Başkanı olarak gün içinde topluma dokunan projeler üretiyor, boş vakitlerimde yabancı dil öğreniyor ve Erasmus hayallerim için planlar yapıyorum. Detaylar için kartlara tıkla!</p>
+    <div class="tags" id="etiketler"></div>
+  </div>
+  <div class="grid" id="kartlar"></div>
+</div>
 
-        /* Üst Menü */
-        header {
-            background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
-            color: var(--white);
-            padding: 1.5rem 2rem;
-            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
+<div class="modal" id="pencere" onclick="kapat()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <button class="close" onclick="kapat()">&times;</button>
+    <span class="time" id="m-zaman"></span>
+    <h2 id="m-baslik"></h2>
+    <p id="m-metin" style="line-height:1.6;"></p>
+  </div>
+</div>
 
-        .nav-container {
-            max-width: 1000px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+<script>
+var dil = "tr";
 
-        .logo h1 {
-            font-size: 1.5rem;
-            font-weight: 700;
-        }
+var veri = {
+  tr: {
+    sub: "Sosyal Hizmet Kulübü Başkanı & Erasmus Gezgini",
+    btn: "EN / English",
+    baslik: "Bir Başkanın Renkli Günlüğü 💙",
+    aciklama: "Selam! Ben Eslem. Sosyal Hizmet Kulübü Başkanı olarak gün içinde topluma dokunan projeler üretiyor, boş vakitlerimde yabancı dil öğreniyor ve Erasmus hayallerim için planlar yapıyorum. Detaylar için kartlara tıkla!",
+    etiketler: [
+      { ad: "💙 Sosyal Hizmet", renk: "#0077ff" },
+      { ad: "🌍 Erasmus Hayalleri", renk: "#7928ca" },
+      { ad: "🗣️ Dil Öğrenme", renk: "#ff4d6d" },
+      { ad: "🤝 Gönüllülük", renk: "#00b4d8" },
+      { ad: "✨ Yeni Kültürler", renk: "#ff9e00" }
+    ],
+    oku: "Devamını Oku →",
+    yazilar: [
+      {
+        renk: "",
+        zaman: "09:00 • Kulüp Planlaması",
+        baslik: "Kahve ve Gönüllü Koordinasyonu",
+        ozet: "Güne kulüp projelerimizin izinlerini ve hafta sonu saha planını organize ederek başlıyorum.",
+        detay: "Sabah enerjimi kahvemden alıp ilk iş olarak Sosyal Hizmet Kulübü'nün haftalık programını masaya yatırıyorum. Huzurevi ziyareti ve köy okulu kitap kampanyası için yeni katılan gönüllü arkadaşlarıma görev dağılımı yapıp resmi izinleri tamamlıyorum."
+      },
+      {
+        renk: "purple",
+        zaman: "11:30 • Dil Tutkusu",
+        baslik: "Kelime Kartları ve Yabancı Dil Pratiği",
+        ozet: "Ders aralarında yeni kelimeler öğreniyor, yabancı podcastler dinleyerek pratik yapıyorum.",
+        detay: "Yeni bir dil öğrenmek benim için bambaşka bir dünyanın kapısını aralamak demek! Gün içinde mutlaka vakit ayırıp yeni ifadeler öğreniyor, yabancı içerikler tüketiyor ve konuşma pratiği yapıyorum."
+      },
+      {
+        renk: "coral",
+        zaman: "14:00 • Saha Zamanı",
+        baslik: "Sevgi Evleri ve Çocuklarla Etkinlik",
+        ozet: "Ekibimle birlikte sahaya inip çocuklarla boyama ve oyun atölyeleri düzenliyoruz.",
+        detay: "Başkanlığın en güzel yanı masa başından çıkıp insanların hayatına dokunmak. Ekip arkadaşlarımla hazırladığımız etkinliklerle çocukların yüzündeki o saf mutluluğu görmek tüm yorgunluğumu alıyor."
+      },
+      {
+        renk: "",
+        zaman: "17:00 • Ekip Ruhu",
+        baslik: "Yönetim Kurulu Beyin Fırtınası",
+        ozet: "Yeni farkındalık kampanyalarımız için renkli afişler ve sosyal medya fikirleri üretiyoruz.",
+        detay: "Kulüp odasında yönetim ekibimizle bir araya gelip daha fazla insana nasıl ulaşabileceğimizi konuşuyoruz. Herkesin yaratıcı fikirlerini ortaya koyduğu bu toplantılar günün en ilham verici anları."
+      },
+      {
+        renk: "purple",
+        zaman: "20:00 • Erasmus Rotası",
+        baslik: "Erasmus Hayalleri ve Avrupa Planları",
+        ozet: "Akşamları partner üniversiteleri araştırıyor, Avrupa'daki sosyal hizmet projelerini inceliyorum.",
+        detay: "En büyük hedeflerimden biri Erasmus ile Avrupa'ya gidip farklı kültürleri yerinde tanımak ve oradaki sosyal hizmet modellerini gözlemlemek. Akşamları gidebileceğim şehirleri ve üniversiteleri araştırarak motivasyonumu yüksek tutuyorum!"
+      },
+      {
+        renk: "coral",
+        zaman: "22:30 • Kişisel Zaman",
+        baslik: "Gün Sonu Notları ve Müzik",
+        ozet: "Günün özetini günlüğüme yazıp yarının hedeflerini belirleyerek günü kapatıyorum.",
+        detay: "Günün tüm koşturmacası bittiğinde sevdiğim müzikleri açıp hem sosyal medya paylaşımlarımızı kontrol ediyorum hem de kendi kişisel hedeflerime ne kadar yaklaştığımı not alıyorum."
+      }
+    ]
+  },
+  en: {
+    sub: "President of Social Work Club & Erasmus Traveler",
+    btn: "TR / Türkçe",
+    baslik: "A President's Colorful Journal 💙",
+    aciklama: "Hi! I'm Eslem. As the President of the Social Work Club, I create community projects during the day, learn foreign languages in my free time, and plan my Erasmus dreams. Click on the cards for details!",
+    etiketler: [
+      { ad: "💙 Social Work", renk: "#0077ff" },
+      { ad: "🌍 Erasmus Dreams", renk: "#7928ca" },
+      { ad: "🗣️ Language Learning", renk: "#ff4d6d" },
+      { ad: "🤝 Volunteering", renk: "#00b4d8" },
+      { ad: "✨ New Cultures", renk: "#ff9e00" }
+    ],
+    oku: "Read More →",
+    yazilar: [
+      {
+        renk: "",
+        zaman: "09:00 AM • Club Planning",
+        baslik: "Coffee & Volunteer Coordination",
+        ozet: "Starting the day by organizing permits for our club projects and weekend fieldwork.",
+        detay: "Grabbing my morning coffee, I lay out the weekly schedule for the Social Work Club. I assign tasks to new volunteers for our nursing home visit and village school book drive."
+      },
+      {
+        renk: "purple",
+        zaman: "11:30 AM • Language Passion",
+        baslik: "Flashcards & Foreign Language Practice",
+        ozet: "Learning new words between classes and listening to foreign podcasts.",
+        detay: "Learning a new language means opening a door to a whole new world! I always dedicate time during the day to learn new expressions and practice speaking."
+      },
+      {
+        renk: "coral",
+        zaman: "02:00 PM • Field Time",
+        baslik: "Activities with Kids at Children's Homes",
+        ozet: "Heading out into the field with my team to host painting and game workshops.",
+        detay: "The best part of being president is stepping away from the desk and touching real lives. Seeing the pure joy on the kids' faces washes away all the tiredness."
+      },
+      {
+        renk: "",
+        zaman: "05:00 PM • Team Spirit",
+        baslik: "Board Meeting & Brainstorming",
+        ozet: "Creating colorful posters and social media ideas for our awareness campaigns.",
+        detay: "We gather in our club room with the board members to discuss how we can reach more people. These creative meetings are the most inspiring moments of my day."
+      },
+      {
+        renk: "purple",
+        zaman: "08:00 PM • Erasmus Route",
+        baslik: "Erasmus Dreams & European Plans",
+        ozet: "Researching partner universities and exploring social work models across Europe.",
+        detay: "One of my biggest goals is going to Europe via Erasmus to experience different cultures firsthand and observe their social work systems."
+      },
+      {
+        renk: "coral",
+        zaman: "10:30 PM • Me Time",
+        baslik: "End of Day Notes & Music",
+        ozet: "Journaling the highlights of the day and setting goals for tomorrow.",
+        detay: "Once the daily rush is over, I put on my favorite music, review our social media posts, and jot down notes for tomorrow's goals."
+      }
+    ]
+  }
+};
 
-        .logo p {
-            font-size: 0.9rem;
-            color: var(--light-blue);
-        }
+function ciz() {
+  var d = veri[dil];
+  document.getElementById("sub").innerText = d.sub;
+  document.getElementById("btn").innerText = d.btn;
+  document.getElementById("baslik").innerText = d.baslik;
+  document.getElementById("aciklama").innerText = d.aciklama;
 
-        /* Dil Değiştirme Butonu */
-        .lang-btn {
-            background-color: var(--white);
-            color: var(--primary-blue);
-            border: none;
-            padding: 0.6rem 1.2rem;
-            border-radius: 25px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-        }
+  var etHTML = "";
+  for (var i = 0; i < d.etiketler.length; i++) {
+    etHTML += '<span class="tag" style="background:' + d.etiketler[i].renk + '">' + d.etiketler[i].ad + '</span>';
+  }
+  document.getElementById("etiketler").innerHTML = etHTML;
 
-        .lang-btn:hover {
-            background-color: var(--light-blue);
-            transform: scale(1.05);
-        }
+  var kHTML = "";
+  for (var j = 0; j < d.yazilar.length; j++) {
+    var y = d.yazilar[j];
+    kHTML += '<div class="card ' + y.renk + '" onclick="ac(' + j + ')">' +
+             '<span class="time">' + y.zaman + '</span>' +
+             '<h3>' + y.baslik + '</h3>' +
+             '<p>' + y.ozet + '</p>' +
+             '<span class="more">' + d.oku + '</span>' +
+             '</div>';
+  }
+  document.getElementById("kartlar").innerHTML = kHTML;
+}
 
-        /* Tanıtım Alanı */
-        .hero {
-            max-width: 1000px;
-            margin: 2rem auto;
-            padding: 2rem;
-            background-color: var(--white);
-            border-radius: 16px;
-            border-left: 6px solid var(--primary-blue);
-            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.08);
-        }
+function dilDegistir() {
+  dil = (dil === "tr") ? "en" : "tr";
+  ciz();
+}
 
-        .hero h2 {
-            color: var(--dark-blue);
-            margin-bottom: 0.5rem;
-        }
+function ac(index) {
+  var y = veri[dil].yazilar[index];
+  document.getElementById("m-zaman").innerText = y.zaman;
+  document.getElementById("m-baslik").innerText = y.baslik;
+  document.getElementById("m-metin").innerText = y.detay;
+  document.getElementById("pencere").style.display = "flex";
+}
 
-        /* Blog Kartları */
-        .blog-grid {
-            max-width: 1000px;
-            margin: 0 auto 3rem auto;
-            padding: 0 1rem;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.5rem;
-        }
+function kapat() {
+  document.getElementById("pencere").style.display = "none";
+}
 
-        .card {
-            background-color: var(--white);
-            border-radius: 16px;
-            padding: 1.5rem;
-            box-shadow: 0 4px 12px rgba(2, 132, 19
+ciz();
+</script>
+</body>
+</html>
